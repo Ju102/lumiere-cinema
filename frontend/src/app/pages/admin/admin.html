@@ -1,0 +1,182 @@
+<section class="page-header">
+  <h1>Gestión de Cartelera</h1>
+  <p class="subtitle">Añade nuevas películas con su póster en Azure Blob Storage y programa sesiones</p>
+</section>
+
+<div class="admin-grid">
+  <!-- Panel 1: Nueva película -->
+  <section class="panel">
+    <h2>Nueva película</h2>
+
+    @if (movieSuccess(); as ok) {
+      <div class="alert-success">
+        <span>{{ ok.message }}</span>
+        <a [routerLink]="['/movies', ok.movieId]" class="alert-link">Ver ficha →</a>
+      </div>
+    }
+
+    @if (movieError()) {
+      <div class="alert-error">{{ movieError() }}</div>
+    }
+
+    <form class="form-stack" (submit)="onCreateMovie($event)">
+      <div class="form-group">
+        <label for="title">Título</label>
+        <input
+          id="title"
+          type="text"
+          required
+          placeholder="Ej. Dune: Parte Dos"
+          [value]="title()"
+          (input)="updateText(title, $event)"
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="genre">Género</label>
+          <input
+            id="genre"
+            type="text"
+            required
+            placeholder="Ej. Ciencia Ficción"
+            [value]="genre()"
+            (input)="updateText(genre, $event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="duration">Duración (min)</label>
+          <input
+            id="duration"
+            type="number"
+            required
+            min="1"
+            max="500"
+            [value]="durationMinutes()"
+            (input)="updateNumber(durationMinutes, $event)"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="synopsis">Sinopsis</label>
+        <textarea
+          id="synopsis"
+          rows="4"
+          required
+          placeholder="Breve descripción de la película..."
+          [value]="synopsis()"
+          (input)="updateText(synopsis, $event)"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="poster">Póster (JPG, PNG o WebP)</label>
+        <input
+          id="poster"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="onFileSelected($event)"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="creatingMovie()">
+        {{ creatingMovie() ? 'Guardando...' : 'Crear película' }}
+      </button>
+    </form>
+  </section>
+
+  <!-- Panel 2: Programar sesión -->
+  <section class="panel">
+    <h2>Programar sesión</h2>
+
+    @if (sessionSuccess(); as ok) {
+      <div class="alert-success">
+        <span>{{ ok.message }}</span>
+        <a [routerLink]="['/movies', ok.movieId]" class="alert-link">Ver sesiones →</a>
+      </div>
+    }
+
+    @if (sessionError()) {
+      <div class="alert-error">{{ sessionError() }}</div>
+    }
+
+    @if (loadingMovies()) {
+      <p class="muted-text">Cargando películas...</p>
+    } @else if (movies().length === 0) {
+      <p class="muted-text">Crea primero una película para poder programarle sesiones.</p>
+    } @else {
+      <form class="form-stack" (submit)="onCreateSession($event)">
+        <div class="form-group">
+          <label for="movieSelect">Película</label>
+          <select
+            id="movieSelect"
+            required
+            [value]="sessionMovieId()"
+            (change)="updateText(sessionMovieId, $event)"
+          >
+            @for (movie of movies(); track movie.id) {
+              <option [value]="movie.id">{{ movie.title }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="startTime">Fecha y hora</label>
+          <input
+            id="startTime"
+            type="datetime-local"
+            required
+            [value]="sessionStartTime()"
+            (input)="updateText(sessionStartTime, $event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="roomName">Sala</label>
+          <input
+            id="roomName"
+            type="text"
+            required
+            placeholder="Ej. Sala IMAX"
+            [value]="sessionRoomName()"
+            (input)="updateText(sessionRoomName, $event)"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Precio (€)</label>
+            <input
+              id="price"
+              type="number"
+              required
+              min="0.5"
+              step="0.5"
+              [value]="sessionPrice()"
+              (input)="updateNumber(sessionPrice, $event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="seats">Aforo inicial</label>
+            <input
+              id="seats"
+              type="number"
+              required
+              min="1"
+              max="500"
+              [value]="sessionSeats()"
+              (input)="updateNumber(sessionSeats, $event)"
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="creatingSession()">
+          {{ creatingSession() ? 'Guardando...' : 'Crear sesión' }}
+        </button>
+      </form>
+    }
+  </section>
+</div>

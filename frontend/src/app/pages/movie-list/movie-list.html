@@ -1,0 +1,52 @@
+<section class="header-bar">
+  <div>
+    <h1>Cartelera</h1>
+    <p class="subtitle">Selecciona una película para consultar sesiones y reservar entradas</p>
+  </div>
+
+  <form class="search-form" (submit)="onSearchSubmit($event)">
+    <input
+      type="text"
+      placeholder="Buscar por título..."
+      [value]="searchTerm()"
+      (input)="onSearchInput($event)"
+    />
+    <button type="submit" class="btn-primary">Buscar</button>
+    @if (searchTerm()) {
+      <button type="button" class="btn-secondary" (click)="clearSearch()">Limpiar</button>
+    }
+  </form>
+</section>
+
+@if (loading()) {
+  <p class="state-message">Cargando cartelera...</p>
+} @else if (error()) {
+  <div class="error-box">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn-secondary" (click)="loadMovies(searchTerm())">
+      Reintentar
+    </button>
+  </div>
+} @else if (movies().length === 0) {
+  <p class="state-message">No se encontraron películas en cartelera.</p>
+} @else {
+  <div class="movies-grid">
+    @for (movie of movies(); track movie.id) {
+      <a [routerLink]="['/movies', movie.id]" class="movie-card">
+        <div class="poster-wrapper">
+          @if (movie.posterUrl) {
+            <img [src]="movie.posterUrl" [alt]="movie.title" loading="lazy" />
+          } @else {
+            <div class="poster-placeholder">Sin póster</div>
+          }
+        </div>
+
+        <div class="movie-info">
+          <span class="genre-badge">{{ movie.genre }}</span>
+          <h2>{{ movie.title }}</h2>
+          <p class="duration">{{ movie.durationMinutes }} min</p>
+        </div>
+      </a>
+    }
+  </div>
+}

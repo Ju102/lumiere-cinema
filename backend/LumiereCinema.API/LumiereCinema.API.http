@@ -1,0 +1,6 @@
+@LumiereCinema.API_HostAddress = http://localhost:5177
+
+GET {{LumiereCinema.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

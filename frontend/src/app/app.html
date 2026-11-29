@@ -1,0 +1,21 @@
+<header class="navbar">
+  <div class="container navbar-content">
+    <a routerLink="/" class="brand">
+      <span class="brand-dot"></span>
+      Lumière Cinema
+    </a>
+
+    <nav class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Cartelera
+      </a>
+      <a routerLink="/admin" routerLinkActive="active">
+        Gestión
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="container main-content">
+  <router-outlet />
+</main>

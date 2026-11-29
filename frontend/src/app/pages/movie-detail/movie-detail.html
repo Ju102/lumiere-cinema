@@ -1,0 +1,128 @@
+<a routerLink="/" class="back-link">← Volver a la cartelera</a>
+
+@if (loading()) {
+  <p class="state-message">Cargando película y sesiones...</p>
+} @else if (loadError()) {
+  <div class="error-box">
+    <p>{{ loadError() }}</p>
+    <a routerLink="/" class="btn-secondary">Ir a cartelera</a>
+  </div>
+} @else if (movie(); as m) {
+  <section class="movie-hero">
+    <div class="poster-box">
+      @if (m.posterUrl) {
+        <img [src]="m.posterUrl" [alt]="m.title" />
+      } @else {
+        <div class="poster-placeholder">Sin póster</div>
+      }
+    </div>
+
+    <div class="movie-meta">
+      <span class="genre-badge">{{ m.genre }}</span>
+      <h1>{{ m.title }}</h1>
+      <p class="duration">{{ m.durationMinutes }} minutos</p>
+      <p class="synopsis">{{ m.synopsis }}</p>
+    </div>
+  </section>
+
+  <section class="sessions-section">
+    <h2>Sesiones disponibles</h2>
+
+    @if (sessions().length === 0) {
+      <p class="empty-sessions">
+        Todavía no hay sesiones programadas para esta película.
+      </p>
+    } @else {
+      <div class="sessions-grid">
+        @for (session of sessions(); track session.id) {
+          <button
+            type="button"
+            class="session-card"
+            [class.selected]="selectedSession()?.id === session.id"
+            [class.sold-out]="session.availableSeats === 0"
+            [disabled]="session.availableSeats === 0"
+            (click)="selectSession(session)"
+          >
+            <span class="session-time">
+              {{ session.startTime | date: 'dd/MM/yyyy · HH:mm' }}
+            </span>
+            <span class="session-room">{{ session.roomName }}</span>
+            <div class="session-footer">
+              <span class="session-price">{{ session.price | number: '1.2-2' }} €</span>
+              <span class="seats-badge">
+                @if (session.availableSeats > 0) {
+                  {{ session.availableSeats }} plazas
+                } @else {
+                  Agotada
+                }
+              </span>
+            </div>
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (confirmedBooking(); as booking) {
+    <section class="confirmation-card">
+      <h3>Reserva confirmada</h3>
+      <p>Tu código de entrada es:</p>
+      <div class="booking-code">{{ booking.bookingCode }}</div>
+      <p class="confirmation-details">
+        Enviada a <strong>{{ booking.customerEmail }}</strong> ·
+        {{ booking.quantity }} {{ booking.quantity === 1 ? 'entrada' : 'entradas' }}
+      </p>
+    </section>
+  }
+
+  @if (selectedSession(); as current) {
+    <section class="booking-panel">
+      <h3>Reservar entradas</h3>
+      <p class="selected-summary">
+        {{ current.roomName }} · {{ current.startTime | date: 'dd/MM/yyyy · HH:mm' }}
+      </p>
+
+      @if (bookingError()) {
+        <div class="error-inline">{{ bookingError() }}</div>
+      }
+
+      <form class="booking-form" (submit)="onBookingSubmit($event)">
+        <div class="form-group">
+          <label for="email">Email del comprador</label>
+          <input
+            id="email"
+            type="email"
+            required
+            placeholder="tu@email.com"
+            [value]="customerEmail()"
+            (input)="onEmailInput($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">Entradas (máx. {{ maxSeats() }})</label>
+          <input
+            id="quantity"
+            type="number"
+            required
+            min="1"
+            [max]="maxSeats()"
+            [value]="quantity()"
+            (input)="onQuantityInput($event)"
+          />
+        </div>
+
+        <div class="booking-actions">
+          <div class="total-box">
+            <span class="total-label">Total</span>
+            <span class="total-amount">{{ totalPrice() | number: '1.2-2' }} €</span>
+          </div>
+
+          <button type="submit" class="btn-primary" [disabled]="submitting()">
+            {{ submitting() ? 'Procesando...' : 'Confirmar reserva' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+}
