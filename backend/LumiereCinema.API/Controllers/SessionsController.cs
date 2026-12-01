@@ -1,5 +1,6 @@
 ﻿using LumiereCinema.API.Models;
 using LumiereCinema.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
@@ -48,7 +49,7 @@ namespace LumiereCinema.API.Controllers
 
             return Ok(sessions);
         }
-
+        [Authorize(Roles = "admin")]
         [HttpPost]
         public async Task<ActionResult<Session>> Create(Session session)
         {

@@ -1,5 +1,6 @@
 ﻿using LumiereCinema.API.Models;
 using LumiereCinema.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
@@ -49,6 +50,7 @@ namespace LumiereCinema.API.Controllers
             return movie == null ? NotFound() : Ok(movie);
         }
 
+        [Authorize(Roles = "admin")]
         [HttpPost]
         public async Task<ActionResult<Movie>> Create(Movie movie)
         {
@@ -64,6 +66,7 @@ namespace LumiereCinema.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = movie.Id }, movie);
         }
 
+        [Authorize(Roles = "admin")]
         [HttpPost("{id}/poster")]
         public async Task<ActionResult<object>> UploadPoster(string id, IFormFile file)
         {
