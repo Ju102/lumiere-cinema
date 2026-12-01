@@ -5,14 +5,22 @@
       Lumière Cinema
     </a>
 
-    <nav class="nav-links">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        Cartelera
-      </a>
-      <a routerLink="/admin" routerLinkActive="active">
-        Gestión
-      </a>
-    </nav>
+<nav class="nav-links">
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    Cartelera
+  </a>
+
+  @if (auth.isAdmin()) {
+    <a routerLink="/admin" routerLinkActive="active">Gestión</a>
+  }
+
+  @if (auth.currentUser(); as user) {
+    <span class="user-badge">{{ user.name }}</span>
+    <button type="button" class="nav-logout" (click)="auth.logout()">Salir</button>
+  } @else {
+    <a routerLink="/login" routerLinkActive="active">Acceder</a>
+  }
+</nav>
   </div>
 </header>
 
