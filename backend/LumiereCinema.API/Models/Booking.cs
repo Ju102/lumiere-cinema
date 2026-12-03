@@ -9,8 +9,11 @@ namespace LumiereCinema.API.Models
         [BsonRepresentation(BsonType.ObjectId)]
         public string? Id { get; set; }
 
-        [BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
+        [BsonRepresentation(BsonType.ObjectId)]
         public string SessionId { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? UserId { get; set; }
 
         public string CustomerEmail { get; set; } = string.Empty;
         public int Quantity { get; set; }
