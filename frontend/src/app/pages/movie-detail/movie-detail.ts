@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { CinemaService } from '../../services/cinema.service';
 import { Booking, Movie, Session } from '../../models/cinema.models';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-movie-detail',
@@ -20,9 +21,10 @@ export class MovieDetail implements OnInit {
   readonly sessions = signal<Session[]>([]);
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly authService = inject(AuthService);
 
   readonly selectedSession = signal<Session | null>(null);
-  readonly customerEmail = signal('');
+  readonly customerEmail = signal(this.authService.currentUser()?.email ?? '');
   readonly quantity = signal(1);
   readonly submitting = signal(false);
   readonly bookingError = signal<string | null>(null);

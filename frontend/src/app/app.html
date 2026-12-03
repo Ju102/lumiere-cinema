@@ -10,6 +10,10 @@
     Cartelera
   </a>
 
+  @if (auth.isAuthenticated()) {
+    <a routerLink="/my-bookings" routerLinkActive="active">Mis entradas</a>
+  }
+
   @if (auth.isAdmin()) {
     <a routerLink="/admin" routerLinkActive="active">Gestión</a>
   }

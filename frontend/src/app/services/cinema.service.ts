@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
-import { Booking, CreateBookingRequest, CreateMovieRequest, CreateSessionRequest, Movie, Session } from '../models/cinema.models';
+import { Booking, CreateBookingRequest, CreateMovieRequest, CreateSessionRequest, Movie, Session, UserBooking } from '../models/cinema.models';
 
 @Injectable({
   providedIn: 'root',
@@ -54,4 +54,8 @@ export class CinemaService {
   getBookingByCode(code: string): Observable<Booking> {
     return this.http.get<Booking>(`${this.apiUrl}/bookings/${code}`);
   }
+
+  getMyBookings(): Observable<UserBooking[]> {
+  return this.http.get<UserBooking[]>(`${this.apiUrl}/bookings/me`);
+}
 }

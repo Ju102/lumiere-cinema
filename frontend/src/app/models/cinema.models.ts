@@ -46,3 +46,17 @@ export interface CreateBookingRequest {
     customerEmail: string;
     quantity: number;
 }
+
+export interface UserBooking {
+  id: string;
+  bookingCode: string;
+  quantity: number;
+  createdAt: string;
+  sessionStartTime: string | null;
+  roomName: string;
+  unitPrice: number;
+  totalPrice: number;
+  movieId: string | null;
+  movieTitle: string;
+  posterUrl: string | null;
+}

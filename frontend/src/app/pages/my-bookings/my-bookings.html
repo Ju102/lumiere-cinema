@@ -1,0 +1,66 @@
+<section class="page-header">
+  <h1>Mis entradas</h1>
+  <p class="subtitle">Consulta tus localizadores y los detalles de tus próximas sesiones</p>
+</section>
+
+@if (loading()) {
+  <p class="state-message">Cargando tus reservas...</p>
+} @else if (error()) {
+  <div class="error-box">{{ error() }}</div>
+} @else if (bookings().length === 0) {
+  <div class="empty-box">
+    <p>Todavía no tienes entradas reservadas con esta cuenta.</p>
+    <a routerLink="/" class="btn-primary">Explorar cartelera</a>
+  </div>
+} @else {
+  <div class="tickets-list">
+    @for (booking of bookings(); track booking.id) {
+      <article class="ticket-card" [class.past]="isPastSession(booking.sessionStartTime)">
+        <div class="ticket-poster">
+          @if (booking.posterUrl) {
+            <img [src]="booking.posterUrl" [alt]="booking.movieTitle" />
+          } @else {
+            <div class="poster-placeholder">Sin póster</div>
+          }
+        </div>
+
+        <div class="ticket-info">
+          <div class="ticket-top">
+            @if (booking.movieId) {
+              <a [routerLink]="['/movies', booking.movieId]" class="movie-title">
+                {{ booking.movieTitle }}
+              </a>
+            } @else {
+              <span class="movie-title">{{ booking.movieTitle }}</span>
+            }
+
+            <span class="status-badge" [class.past-badge]="isPastSession(booking.sessionStartTime)">
+              {{ isPastSession(booking.sessionStartTime) ? 'Pasada' : 'Próxima' }}
+            </span>
+          </div>
+
+          <p class="session-details">
+            {{ booking.roomName }}
+            @if (booking.sessionStartTime) {
+              · {{ booking.sessionStartTime | date: 'dd/MM/yyyy · HH:mm' }}
+            }
+          </p>
+
+          <p class="purchase-meta">
+            {{ booking.quantity }} {{ booking.quantity === 1 ? 'entrada' : 'entradas' }} ·
+            Total: <strong>{{ booking.totalPrice | number: '1.2-2' }} €</strong>
+          </p>
+
+          <p class="created-at">
+            Reservada el {{ booking.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+          </p>
+        </div>
+
+        <div class="ticket-code-box">
+          <span class="code-label">Localizador</span>
+          <span class="booking-code">{{ booking.bookingCode }}</span>
+        </div>
+      </article>
+    }
+  </div>
+}
